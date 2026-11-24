@@ -12,16 +12,30 @@
     "fileReadFailed": "No se pudo leer el archivo",
     "unrecognizedLangCodes": "Códigos de idioma no reconocidos: {codes}",
     "ignoredLangCodes": "Se ignoraron códigos de idioma no reconocidos: {codes}",
+    "ignoredSourceLangCodes": "Se ignoraron códigos de idioma destino iguales al idioma de origen: {codes}",
     "partialExportFailed": "No se pudieron exportar algunos idiomas: {items}",
     "userGuide": "Guía de Usuario",
-    "apiKeyPrivacy": "Se guarda solo en este navegador; nunca se sincroniza con un servidor.",
+    "apiKeyPrivacy": "Se guarda en este navegador y se envía al servicio elegido. Si se usa un proxy integrado o personalizado, este recibe la clave y el texto.",
     "dragAndDropText": "Haz clic o arrastra un archivo aquí para subir",
+    "dropFilesHere": "Suelta los archivos aquí",
+    "uploadFile": "Subir",
     "supportedFormats": "Formatos soportados:",
+    "unsupportedFileFormat": "Formato de archivo no compatible: {files} (compatibles: {formats})",
     "configuration": "Configuración",
     "operation": "Operación",
     "optional": "Opcional",
     "pleaseWait": "Por favor espera...",
-    "pasteUploadContent": "O escribe/pega texto aquí",
+    "batchProcessing": "Procesando {current}/{total}: {fileName}",
+    "batchResult": "Lote completado. Se generaron {exported} de {total} archivos.",
+    "browserDownloadRequested": "Enviado al navegador para descargar: {fileName}",
+    "emptyResult": "Procesamiento completado. El resultado está vacío.",
+    "loadExample": "Cargar Ejemplo",
+    "fileEncoding": "Codificación del archivo",
+    "resetDefaults": "Restaurar Predeterminados",
+    "selectPreset": "Seleccionar preset",
+    "lineCount": "{count} líneas",
+    "apiKey": "Clave de API",
+    "pasteUploadContent": "Escribe o pega texto, o arrastra y suelta archivos aquí",
     "example": "Ejemplo",
     "sourceLanguage": "Idioma Origen",
     "targetLanguage": "Idioma Destino",
@@ -81,7 +95,7 @@
     "sameLanguageTarget": "Idiomas origen y destino iguales; destino ajustado automáticamente a",
     "sameLanguageSource": "Idiomas origen y destino iguales; origen ajustado automáticamente a",
     "enterApiKey": "Introduce clave API o cambia a API Gratuita.",
-    "enterApiUrl": "Por favor, configura la URL de API en «Más ajustes del Provider».",
+    "enterApiUrl": "Por favor, configura la URL de API en «Ajustes del servicio de traducción».",
     "serviceUnavailable": "{service} no está disponible temporalmente: comprueba la red y la dirección del servicio, inténtalo más tarde o cambia a otro servicio de traducción.",
     "serviceUnavailableSwitched": "{service} no está disponible temporalmente: se cambió automáticamente a {fallback}. Compruébalo y vuelve a seleccionarlo en los ajustes si quieres seguir usándolo.",
     "noFileUploaded": "Por favor sube un archivo primero.",
@@ -89,7 +103,6 @@
     "noSourceText": "Por favor introduce o pega texto.",
     "textExtracted": "Texto extraído, ",
     "sourceArea": "Área Entrada",
-    "resultArea": "Área Resultado",
     "translationMode": "Modo Traducción",
     "textProcessed": "Procesamiento Completo",
     "updateCount": "Entradas actualizadas",
@@ -105,6 +118,9 @@
     "replaceText": "Reemplazar Texto",
     "generateJson": "Generar JSON",
     "exportSettingTooltip": "Exportar configuración a archivo",
+    "exportSettingsShare": "Exportar ajustes para compartir",
+    "exportSettingsBackup": "Copia con credenciales",
+    "exportSettingsBackupWarning": "Este archivo contiene claves API y ajustes de conexión en texto plano. Guárdelo en un lugar privado.",
     "importSettingTooltip": "Importar configuración desde archivo",
     "exportSettingSuccess": "Ajustes exportados",
     "exportSettingError": "Fallo al exportar, reintenta",
@@ -115,6 +131,13 @@
     "removeCharsAfterTranslationTooltip": "Eliminar automáticamente caracteres especificados tras traducir (separar con espacios)",
     "search": "Buscar",
     "noMatches": "Sin herramientas coincidentes",
+    "selectAllSupported": "Seleccionar todas las disponibles ({count})",
+    "zipMultiLanguage": "Descargar en un ZIP",
+    "zipMultiLanguageTooltip": "En modo multiidioma, empaqueta todas las traducciones de este archivo en un ZIP. Evita que el navegador bloquee una serie de descargas separadas; un ZIP por archivo de origen.",
+    "zipExported": "ZIP exportado: {fileName} ({count} archivos)",
+    "zipExportedToFolder": "Guardado en {dir}: {fileName} (ZIP, {count} archivos)",
+    "zipTooLarge": "El resultado estimado es de unos {size} MB, por encima del límite de {limit} MB para empaquetar; se descargan los archivos por separado. Tu navegador puede bloquear las descargas múltiples; permítelas para esta página o define una carpeta de exportación.",
+    "zipExportFailed": "Falló la exportación ZIP y también el guardado individual de los archivos: {error}",
     "clearAll": "Limpiar todo",
     "cancel": "Cancelar",
     "apply": "Aplicar",
@@ -128,7 +151,7 @@
     "requestTimeoutSec": "Tiempo de espera",
     "requestTimeoutSecTooltip": "Espera máxima por solicitud (segundos). El pensamiento de LLM tarda más; se recomiendan 180 s o más.",
     "customExportFilename": "Patrón de nombre de archivo",
-    "customExportFilenameTooltip": "'{'name'}' = nombre original, '{'lang'}' = idioma, '{'ext'}' = extensión, '{'date'}' = fecha, '{'time'}' = hora; en modo multiidioma se agrega '{'lang'}' automáticamente para evitar conflictos de nombres",
+    "customExportFilenameTooltip": "'{'name'}' = nombre original, '{'lang'}' = código de idioma, '{'langName'}' = nombre del idioma (los espacios y paréntesis se convierten en guiones bajos), '{'ext'}' = extensión, '{'date'}' = fecha, '{'time'}' = hora; en modo multiidioma se agrega '{'lang'}' automáticamente para evitar conflictos de nombres. Los nombres de idioma no son códigos ISO, así que los servidores multimedia podrían no detectar el idioma: usa '{'lang'}' cuando eso importe.",
     "partialFailureTitle": "{count} línea(s) fallaron",
     "partialFailureDesc": "Esas líneas conservan el texto original, así que la estructura del archivo está intacta. Reintentar solo las reenvía; el resto sale de la caché.",
     "partialFailureWhy": "Habitual en servicios gratuitos y autoalojados; casi nunca es tu configuración.",
@@ -148,7 +171,7 @@
     "apiStatusFailed": "Fallo de conexión",
     "apiStatusTimeout": "Tiempo de conexión agotado",
     "testConnection": "Probar conexión",
-    "moreProviderSettings": "Más ajustes del Provider",
+    "translationServiceSettings": "Ajustes del servicio de traducción",
     "networkUnavailable": "El servicio de traducción está temporalmente inaccesible — podría ser un problema de red o el servicio está teniendo un percance. Inténtalo de nuevo más tarde o cambia a otro servicio de traducción.",
     "translationTimeout": "La solicitud de traducción agotó el tiempo de espera — podría ser una red lenta o el servicio está tardando demasiado en responder. Inténtalo de nuevo más tarde o cambia a otro servicio de traducción.",
     "translationTimeoutLocal": "Se agotó el tiempo de espera de la traducción con el modelo local. Causas habituales: la concurrencia supera las ranuras paralelas de tu servidor local y las solicitudes esperan en cola hasta agotar el tiempo; o el modelo se queda en un bucle repetitivo (normalmente por un idioma de origen incorrecto). Reduce «Parámetros de llamada → Líneas simultáneas» en este servicio o aumenta «Ajustes Avanzados → Tiempo de espera», y comprueba que el idioma de origen coincida con el texto real.",
@@ -178,14 +201,12 @@
     "errorHint429": "Límite de solicitudes superado, inténtalo más tarde",
     "errorHint456": "Cuota de traducción agotada para este período",
     "errorHint5xx": "Error del servidor, inténtelo más tarde",
-    "errorHintRelay": "Error de red (posiblemente CORS): active \"Relé API\" en «Más ajustes del Provider»",
-    "errorHintRelay403": "La API devolvió 403 Forbidden: active \"Relé API\" en «Más ajustes del Provider»",
+    "errorHintRelay": "Error de red (posiblemente CORS): active \"Relé API\" en «Ajustes del servicio de traducción»",
+    "errorHintRelay403": "La API devolvió 403 Forbidden: active \"Relé API\" en «Ajustes del servicio de traducción»",
     "errorHintCors": "No se puede conectar con esta dirección: compruebe la dirección y que el servicio permita solicitudes de origen cruzado (CORS). Las pasarelas autoalojadas y los modelos locales deben habilitarlo, o use su propio Relé API",
     "errorHintGeminiKey": "No se puede conectar con Gemini: compruebe primero su red (algunas redes no pueden acceder directamente a los servicios de Google). Si la red funciona, desde el 19 de junio de 2026 Google rechaza las claves API sin restricciones — regenere su clave en AI Studio (restringida por defecto) o añada una restricción de Gemini API a la clave antigua en la consola de Google Cloud",
     "rateLimitCooldown": "Límite de solicitudes alcanzado — pausa breve, se reintentará automáticamente",
     "faqHeading": "Preguntas frecuentes",
-    "homeIndexEyebrow": "Índice",
-    "homeCategoryEyebrow": "{n} categorías",
     "openNavigation": "Abrir navegación",
     "goHome": "Ir a la página de inicio",
     "primaryNav": "Navegación principal",
@@ -197,16 +218,33 @@
     "selectLanguage": "Seleccionar idioma",
     "noMatchFound": "Sin resultados",
     "backToTop": "Volver arriba",
-    "exportOptions": "Opciones de exportación"
+    "exportOptions": "Opciones de exportación",
+    "searchToolsPlaceholder": "Buscar herramientas o formatos (SRT, Markdown, JSON)...",
+    "quickJump": "Acceso rápido",
+    "recentTools": "Usadas recientemente",
+    "pinnedTools": "Fijadas",
+    "pinTool": "Fijar herramienta",
+    "unpinTool": "Desfijar herramienta",
+    "featuredTranslation": "Traducción con IA",
+    "trustOpenSource": "Gratis y de código abierto",
+    "trustLocalFirst": "Procesamiento local en el navegador",
+    "trustMultiEngine": "Más de 30 motores de IA",
+    "footerTagline": "Gratis y de código abierto · Procesamiento local en tu navegador",
+    "commandPaletteHint": "↑↓ Navegar · Enter Abrir · Esc Cerrar",
+    "progressProbing": "Comprobando conexión…",
+    "progressRateLimited": "Límite alcanzado, pausando…",
+    "resumeTranslation": "Reanudar traducción",
+    "retranslate": "Traducir de nuevo",
+    "batchFilesExported": "{count} archivos exportados"
   },
   "tools": {
     "subtitleTranslator": {
       "title": "Traductor Subtítulos",
-      "description": "Traducción por lote SRT, ASS, SSA, VTT, SBV, LRC. 120+ idiomas."
+      "description": "Traducción por lote SRT, ASS, SSA, VTT, SBV, LRC. 130+ idiomas."
     },
     "jsonTranslate": {
       "title": "Traductor JSON i18n",
-      "description": "Traducción por lote de archivos de idioma i18n, con coincidencia JSONPath y mapeo de claves"
+      "description": "Traducción por lote de archivos de idioma i18n, con coincidencia JSONPath y mapeo de campos"
     },
     "mdTranslator": {
       "title": "Traductor Markdown",
@@ -230,7 +268,7 @@
     },
     "dataBatch": {
       "title": "Procesador de datos por lotes",
-      "description": "Procesamiento por lotes de datos Excel — deduplicación, extracción por columnas, fusión, reglas encadenadas"
+      "description": "Pega los datos de una tabla para eliminar duplicados según las dos primeras columnas y extraer la tercera. Si la segunda columna contiene Approved, la tercera también se tiene en cuenta al eliminar duplicados."
     },
     "textJoiner": {
       "title": "Unificador de Texto",
@@ -249,7 +287,7 @@
       "description": "Mapeo y migración de valores con JSONPath"
     },
     "jsonValueSwapper": {
-      "title": "Intercambiador Valor JSON",
+      "title": "Intercambiador de Valores de Campos JSON",
       "description": "Intercambiar valores de dos campos en un clic"
     },
     "jsonNodeInserter": {
@@ -278,7 +316,7 @@
     },
     "braceExpander": {
       "title": "Expansor de llaves",
-      "description": "Expande una plantilla en una lista completa, sintaxis de bash",
+      "description": "Expande una plantilla en una lista completa, compatible con la expansión de llaves de Bash",
       "metaTitle": "Expansor de llaves - Expande una plantilla en una lista completa",
       "metaDescription": "Expande una plantilla en una lista completa: f{1..100}pd_ever_od30_{tag,bal} produce todas las combinaciones. Rangos, pasos, relleno con ceros, listas y plantillas de varias líneas, todo en el navegador.",
       "faq": [
@@ -292,15 +330,11 @@
         },
         {
           "q": "¿Cómo obtengo todos los tag y luego todos los bal?",
-          "a": "En Ajustes Avanzados, cambia «Orden de salida» a «Agrupado» (la variable de la derecha termina por completo antes de pasar a la siguiente); o escribe varias líneas de plantilla que se expanden de forma independiente."
+          "a": "Cambia «Orden de salida» a «Agrupado» (la variable de la derecha termina por completo antes de pasar a la siguiente); o escribe varias líneas de plantilla que se expanden de forma independiente."
         },
         {
           "q": "¿Qué sintaxis se admite?",
-          "a": "La expansión de llaves de bash: rangos enteros, rangos de letras {a..e}, paso, relleno con ceros y listas. \\{ \\} \\, para literales. La salida coincide con bash línea a línea."
-        },
-        {
-          "q": "¿Cómo controlo el orden de varias variables?",
-          "a": "Usa el conmutador **Orden de salida** bajo la plantilla. **Entrelazado** coincide con bash (f1_tag, f1_bal, f2_tag…); **Agrupado** deja que la variable de la derecha termine, así que salen todas las filas de tag y después todas las de bal. Ambos modos producen los mismos elementos; solo cambia el orden."
+          "a": "Rangos de números y letras, paso, relleno con ceros y listas. El límite es de 10.000 líneas. Reduce el rango o la lista."
         },
         {
           "q": "¿Se sube mi plantilla a un servidor?",
@@ -337,7 +371,7 @@
     "title": "ToolsByAI | Herramientas de Traducción y Dev con IA",
     "description": "ToolsByAI: 20 herramientas open source para traducir subtítulos, Markdown y JSON i18n. Sin instalación, en el navegador.",
     "homeTitle": "Suite ToolsByAI",
-    "homeDescription": "20 herramientas para traducción, texto, JSON y conversión de datos. Impulsa la eficiencia de desarrolladores y creadores.",
+    "homeDescription": "Procesa textos y archivos por lotes y ahorra tiempo en correcciones línea por línea y tareas de copiar y pegar.",
     "ogTitle": "ToolsByAI | Herramientas de Traducción y Dev con IA",
     "ogDescription": "ToolsByAI: 20 herramientas open source para traducir subtítulos, Markdown y JSON i18n. Sin instalación, en el navegador."
   },
@@ -366,23 +400,19 @@
   },
   "NotFound": {
     "title": "Página no encontrada",
-    "description": "La página que visitaste no existe o ha sido movida.",
-    "goHome": "Volver al inicio"
+    "description": "La página que visitaste no existe o ha sido movida."
   },
   "BraceExpander": {
-    "clientDescription": "Escribe una plantilla y genera nombres de campos con expansión de llaves de bash",
-    "templateTitle": "Plantilla",
+    "clientDescription": "Genera listas de números, nombres de archivo o nombres de campo con una sola plantilla y la sintaxis de expansión de llaves de Bash.",
     "template": "Plantilla",
     "templateTooltip": "Una plantilla por línea; cada una se expande por separado y se concatena en orden",
-    "templateHint": "Expansión de bash: rango '{'1..100'}', paso '{'1..100..2'}', relleno con ceros '{'001..100'}', lista '{'a,b'}', literales \\'{' \\'}' \\,. La llave izquierda es la más externa.",
+    "templateHint": "Cada línea se expande por separado en orden; escapa literales con \\'{' \\'}' \\,.",
     "order": "Orden de salida",
-    "orderTooltip": "Qué variable varía más despacio. **Entrelazado** como en bash: cada variable se turna. **Agrupado**: la de la derecha termina antes de que avancen las de la izquierda.",
+    "orderTooltip": "Qué variable varía más despacio. Entrelazado como en bash: cada variable se turna. Agrupado: la de la derecha termina antes de que avancen las de la izquierda.",
     "orderInterleave": "Entrelazado",
     "orderGrouped": "Agrupado",
     "history": "Historial de plantillas",
     "historyTooltip": "Guarda las recetas que reutilizas",
-    "historyPlaceholder": "Elegir una plantilla guardada",
-    "historyEmpty": "Aún no hay plantillas guardadas",
     "saveCurrent": "Guardar la plantilla actual",
     "deleteHistory": "Eliminar plantilla guardada",
     "deleteHistoryConfirm": "¿Eliminar esta plantilla guardada?",
@@ -396,6 +426,22 @@
     "limitTitle": "El resultado supera el límite y no se generó",
     "limitHint": "El límite es de {max} líneas. Reduce el rango o la lista.",
     "emptyTitle": "Todavía no hay salida",
-    "emptyHint": "Escribe una plantilla arriba; los nombres expandidos aparecen aquí al instante"
+    "emptyHint": "Escribe una plantilla o elige un ejemplo para ver la salida expandida en vivo",
+    "templatePlaceholder": "Escribe una plantilla, p. ej. img_'{'001..010'}'.png",
+    "syntaxRange": "Rango",
+    "syntaxPad": "Ceros",
+    "syntaxStep": "Paso",
+    "syntaxAlpha": "Letras",
+    "syntaxList": "Lista",
+    "unclosedBraceHint": "Se detectó '{' sin cerrar: se conserva como texto literal",
+    "formatLines": "Por líneas",
+    "formatComma": "Comas",
+    "formatSqlIn": "SQL IN",
+    "formatJsonArray": "Arreglo JSON",
+    "itemCount": "{count} elementos",
+    "examplePad": "Archivos con ceros",
+    "exampleFields": "Combinaciones de campos",
+    "exampleUrls": "URLs en lote",
+    "exampleStep": "Letras y paso"
   }
 }

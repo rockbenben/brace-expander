@@ -12,16 +12,30 @@
     "fileReadFailed": "Failed to read the file",
     "unrecognizedLangCodes": "Unrecognized language codes: {codes}",
     "ignoredLangCodes": "Ignored unrecognized language codes: {codes}",
+    "ignoredSourceLangCodes": "Ignored target language codes identical to the source language: {codes}",
     "partialExportFailed": "Failed to export some languages: {items}",
     "userGuide": "User guide",
-    "apiKeyPrivacy": "Saved in this browser only — never synced to a server.",
+    "apiKeyPrivacy": "Saved in this browser and sent with requests to the selected service. If a built-in proxy or custom relay is used, it also receives the key and text.",
     "dragAndDropText": "Click or drag file here to upload",
+    "dropFilesHere": "Drop files here",
+    "uploadFile": "Upload",
     "supportedFormats": "Supported formats:",
+    "unsupportedFileFormat": "Unsupported file format: {files} (supported: {formats})",
     "configuration": "Configuration",
     "operation": "Operation",
     "optional": "Optional",
     "pleaseWait": "Please wait...",
-    "pasteUploadContent": "Or type/paste text here",
+    "batchProcessing": "Processing {current}/{total}: {fileName}",
+    "batchResult": "Batch complete. {exported} of {total} files output.",
+    "browserDownloadRequested": "Sent to the browser for download: {fileName}",
+    "emptyResult": "Processing complete. The result is empty.",
+    "loadExample": "Load example",
+    "fileEncoding": "File encoding",
+    "resetDefaults": "Reset defaults",
+    "selectPreset": "Select preset",
+    "lineCount": "{count} lines",
+    "apiKey": "API Key",
+    "pasteUploadContent": "Type or paste text, or drag and drop files here",
     "example": "Example",
     "sourceLanguage": "Source language",
     "targetLanguage": "Target language",
@@ -81,7 +95,7 @@
     "sameLanguageTarget": "Source and target languages are the same; automatically adjusted the target to",
     "sameLanguageSource": "Source and target languages are the same; automatically adjusted the source to",
     "enterApiKey": "Enter API key or switch to Free API.",
-    "enterApiUrl": "Please configure the API URL in 'More provider settings'.",
+    "enterApiUrl": "Please configure the API URL in 'Translation service settings'.",
     "serviceUnavailable": "{service} is temporarily unreachable — check your network and the service address, try again later, or switch to a different translation service.",
     "serviceUnavailableSwitched": "{service} is temporarily unreachable — switched automatically to {fallback}. Check it and switch back in settings if you want to keep using it.",
     "noFileUploaded": "Please upload a file to process first.",
@@ -89,7 +103,6 @@
     "noSourceText": "Please enter or paste text content.",
     "textExtracted": "Text extracted, ",
     "sourceArea": "Input area",
-    "resultArea": "Result area",
     "translationMode": "Translation mode",
     "textProcessed": "Processing complete",
     "updateCount": "Updated entries",
@@ -105,6 +118,9 @@
     "replaceText": "Replace text",
     "generateJson": "Generate JSON",
     "exportSettingTooltip": "Export configuration to file",
+    "exportSettingsShare": "Export shareable settings",
+    "exportSettingsBackup": "Back up with credentials",
+    "exportSettingsBackupWarning": "This file contains API keys and connection settings in plain text. Keep it private.",
     "importSettingTooltip": "Import configuration from file",
     "exportSettingSuccess": "Settings exported",
     "exportSettingError": "Export failed, please retry",
@@ -115,6 +131,13 @@
     "removeCharsAfterTranslationTooltip": "Automatically remove specified characters after translation (separate multiple with spaces)",
     "search": "Search",
     "noMatches": "No matching tools",
+    "selectAllSupported": "Select all supported ({count})",
+    "zipMultiLanguage": "Download as one ZIP",
+    "zipMultiLanguageTooltip": "In multi-language mode, pack this file's translations into one ZIP. Avoids the browser blocking a run of separate downloads; one ZIP per source file.",
+    "zipExported": "ZIP exported: {fileName} ({count} files)",
+    "zipExportedToFolder": "Saved to {dir}: {fileName} (ZIP, {count} files)",
+    "zipTooLarge": "Estimated output is about {size} MB, above the {limit} MB packing limit — downloading files individually instead. Your browser may block multiple downloads; allow multiple downloads for this page, or set an export folder.",
+    "zipExportFailed": "ZIP export failed: {error}",
     "clearAll": "Clear all",
     "cancel": "Cancel",
     "apply": "Apply",
@@ -128,7 +151,7 @@
     "requestTimeoutSec": "Timeout",
     "requestTimeoutSecTooltip": "Maximum wait per request (seconds). LLM thinking takes longer; 180s or more recommended.",
     "customExportFilename": "Export filename pattern",
-    "customExportFilenameTooltip": "'{'name'}' = original filename, '{'lang'}' = language, '{'ext'}' = extension, '{'date'}' = date, '{'time'}' = time; in multi-language mode '{'lang'}' is added automatically to avoid name clashes",
+    "customExportFilenameTooltip": "'{'name'}' = original filename, '{'lang'}' = language code, '{'langName'}' = language name (spaces and parentheses become underscores), '{'ext'}' = extension, '{'date'}' = date, '{'time'}' = time; in multi-language mode '{'lang'}' is added automatically to avoid name clashes. Language names are not ISO codes, so media servers may not detect the language — use '{'lang'}' when that matters.",
     "partialFailureTitle": "{count} line(s) failed",
     "partialFailureDesc": "Those lines kept their original text, so the file structure is intact. Retry re-sends only them; the rest come from cache.",
     "partialFailureWhy": "Common with free and self-hosted endpoints — usually not a problem with your setup.",
@@ -148,7 +171,7 @@
     "apiStatusFailed": "Connection failed",
     "apiStatusTimeout": "Connection timed out",
     "testConnection": "Test connection",
-    "moreProviderSettings": "More provider settings",
+    "translationServiceSettings": "Translation service settings",
     "networkUnavailable": "Translation service is temporarily unreachable — could be a network issue or the service is having a hiccup. Please try again later, or switch to a different translation service.",
     "translationTimeout": "Translation request timed out — could be a slow network or the service is taking too long to respond. Please try again later, or switch to a different translation service.",
     "translationTimeoutLocal": "Local model translation timed out. Common causes: concurrency higher than your local server's parallel slots, so requests queue there until they time out; or the model stuck in a repeat loop (usually a wrong source language). Lower this service's \"Call parameters → Concurrent lines\", or raise \"Advanced settings → Timeout\", and make sure the selected source language matches the actual text.",
@@ -178,14 +201,12 @@
     "errorHint429": "Rate limit exceeded, please retry later",
     "errorHint456": "Translation quota exhausted for this billing period",
     "errorHint5xx": "Server error, please retry later",
-    "errorHintRelay": "Network error (possibly CORS) — enable \"API relay\" under \"More provider settings\"",
-    "errorHintRelay403": "The API returned 403 Forbidden — enable \"API relay\" under \"More provider settings\"",
+    "errorHintRelay": "Network error (possibly CORS) — enable \"API relay\" under \"Translation service settings\"",
+    "errorHintRelay403": "The API returned 403 Forbidden — enable \"API relay\" under \"Translation service settings\"",
     "errorHintCors": "Can't reach this endpoint — check the address, and make sure the service allows cross-origin requests (CORS). Self-hosted gateways and local models have to enable it themselves, or use your own API relay",
     "errorHintGeminiKey": "Cannot reach Gemini: check your network first (some networks cannot reach Google services directly). If the network is fine, Google has been rejecting unrestricted API keys since June 19, 2026 — regenerate your key in AI Studio (restricted by default) or add a Gemini API restriction to the old key in Google Cloud Console",
     "rateLimitCooldown": "Rate limited — pausing briefly, will retry automatically",
     "faqHeading": "FAQ",
-    "homeIndexEyebrow": "Index",
-    "homeCategoryEyebrow": "{n} categories",
     "openNavigation": "Open navigation",
     "goHome": "Go to homepage",
     "primaryNav": "Primary navigation",
@@ -197,12 +218,29 @@
     "selectLanguage": "Select language",
     "noMatchFound": "No match",
     "backToTop": "Back to top",
-    "exportOptions": "Export options"
+    "exportOptions": "Export options",
+    "searchToolsPlaceholder": "Search tools or formats (SRT, Markdown, JSON)...",
+    "quickJump": "Quick jump",
+    "recentTools": "Recently used",
+    "pinnedTools": "Pinned",
+    "pinTool": "Pin tool",
+    "unpinTool": "Unpin tool",
+    "featuredTranslation": "AI Translation",
+    "trustOpenSource": "Free & open source",
+    "trustLocalFirst": "Local browser processing",
+    "trustMultiEngine": "30+ AI engines",
+    "footerTagline": "Free & open source · Processing runs locally in your browser",
+    "commandPaletteHint": "↑↓ Navigate · Enter Open · Esc Close",
+    "progressProbing": "Checking connection…",
+    "progressRateLimited": "Rate limited, pausing…",
+    "resumeTranslation": "Resume translation",
+    "retranslate": "Translate again",
+    "batchFilesExported": "{count} files exported"
   },
   "tools": {
     "subtitleTranslator": {
       "title": "Subtitle Translator",
-      "description": "Batch translate SRT, ASS, SSA, VTT, SBV, LRC subtitles. 120+ languages"
+      "description": "Batch translate SRT, ASS, SSA, VTT, SBV, LRC subtitles. 130+ languages"
     },
     "jsonTranslate": {
       "title": "JSON Multi-Language Translator",
@@ -230,7 +268,7 @@
     },
     "dataBatch": {
       "title": "Batch Data Processor",
-      "description": "Excel batch data processing — dedup, column extraction, text merge, custom rules chained in sequence"
+      "description": "Paste table data to deduplicate by the first two columns and extract the third. When the second column is Approved, the third column is also used to identify duplicates."
     },
     "textJoiner": {
       "title": "Text Joiner",
@@ -270,7 +308,7 @@
     },
     "dataParserImgPrompt": {
       "title": "IMGPrompt Data Gen",
-      "description": "Batch generate IMGPrompt JSON data"
+      "description": "Batch generate and preview IMGPrompt JSON tag libraries"
     },
     "textDiff": {
       "title": "Text Diff",
@@ -292,15 +330,11 @@
         },
         {
           "q": "How do I get all tag rows before all bal rows?",
-          "a": "Switch Output order to Grouped in Advanced settings (the rightmost variable finishes completely before advancing); or write multiple template lines that expand independently."
+          "a": "Switch Output order to Grouped (the rightmost variable finishes completely before advancing); or write multiple template lines that expand independently."
         },
         {
           "q": "Which syntax is supported?",
-          "a": "Bash brace expansion: integer ranges, letter ranges {a..e}, steps, zero-padding and lists. \\{ \\} \\, escape the braces and comma. Output matches bash line for line."
-        },
-        {
-          "q": "How do I control the order of multiple variables?",
-          "a": "Use the **Output order** switch under the template. **Interleave** matches bash (f1_tag, f1_bal, f2_tag…); **Grouped** runs the rightmost variable all the way through, so every tag row comes first and every bal row after. Both modes produce the same items — only the order differs."
+          "a": "Integer and letter ranges, steps, zero-padding and lists. The limit is 10,000 lines. Narrow the range or list and try again."
         },
         {
           "q": "Is my template uploaded to a server?",
@@ -337,7 +371,7 @@
     "title": "ToolsByAI | Free Open Source AI Translation & Data Tools",
     "description": "ToolsByAI: 20 free open-source tools for subtitle, Markdown, JSON i18n translation and text/JSON batch processing. 30+ AI engines.",
     "homeTitle": "ToolsByAI Toolset",
-    "homeDescription": "20 tools for translation, text, JSON, and data conversion. Boost efficiency for developers and creators.",
+    "homeDescription": "Work through text and files in batches, saving time on line-by-line edits and repeated copying and pasting.",
     "ogTitle": "ToolsByAI | Free Open Source AI Translation & Data Tools",
     "ogDescription": "ToolsByAI: 20 free open-source tools for subtitle, Markdown, JSON i18n translation and text/JSON batch processing. 30+ AI engines."
   },
@@ -366,23 +400,19 @@
   },
   "NotFound": {
     "title": "Page not found",
-    "description": "The page you visited doesn't exist or has been moved.",
-    "goHome": "Back to home"
+    "description": "The page you visited doesn't exist or has been moved."
   },
   "BraceExpander": {
-    "clientDescription": "Write one template and generate field names with bash brace expansion",
-    "templateTitle": "Template",
+    "clientDescription": "Use a single template with Bash brace expansion syntax to generate lists of numbers, filenames, or field names.",
     "template": "Template",
     "templateTooltip": "One template per line; each expands on its own and results concatenate in order",
-    "templateHint": "Bash brace expansion: '{'1..100'}' range, '{'1..100..2'}' step, '{'001..100'}' zero-pad, '{'a,b'}' list, \\'{' \\'}' \\, literal. The leftmost brace is the outer one, and multiple groups combine automatically.",
+    "templateHint": "Each line expands independently in order; escape literals with \\'{' \\'}' \\,.",
     "order": "Output order",
-    "orderTooltip": "Which variable varies slowest. **Interleave** matches bash: every variable takes one turn at a time. **Grouped**: the rightmost one runs all the way through before the left ones advance.",
+    "orderTooltip": "Which variable varies slowest. Interleave matches bash: every variable takes one turn at a time. Grouped: the rightmost one runs all the way through before the left ones advance.",
     "orderInterleave": "Interleave",
     "orderGrouped": "Grouped",
     "history": "Template history",
     "historyTooltip": "Keep the recipes you reuse",
-    "historyPlaceholder": "Pick a saved template",
-    "historyEmpty": "No saved templates yet",
     "saveCurrent": "Save current template",
     "deleteHistory": "Delete saved template",
     "deleteHistoryConfirm": "Delete this saved template?",
@@ -396,6 +426,22 @@
     "limitTitle": "Result exceeds the limit and was not generated",
     "limitHint": "The limit is {max} lines. Narrow the range or list and try again.",
     "emptyTitle": "No output yet",
-    "emptyHint": "Write a template above; the expanded names appear here live"
+    "emptyHint": "Write a template or pick an example to see the expanded output live",
+    "templatePlaceholder": "Enter a template, e.g. img_'{'001..010'}'.png",
+    "syntaxRange": "Range",
+    "syntaxPad": "Zero-pad",
+    "syntaxStep": "Step",
+    "syntaxAlpha": "Letters",
+    "syntaxList": "List",
+    "unclosedBraceHint": "Unclosed '{' detected — kept as literal text",
+    "formatLines": "Lines",
+    "formatComma": "Comma",
+    "formatSqlIn": "SQL IN",
+    "formatJsonArray": "JSON array",
+    "itemCount": "{count} items",
+    "examplePad": "Zero-padded files",
+    "exampleFields": "Field combinations",
+    "exampleUrls": "Batch URLs",
+    "exampleStep": "Letters & step"
   }
 }

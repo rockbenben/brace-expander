@@ -12,16 +12,30 @@
     "fileReadFailed": "ファイルの読み込みに失敗しました",
     "unrecognizedLangCodes": "認識できない言語コード：{codes}",
     "ignoredLangCodes": "認識できない言語コードを無視しました：{codes}",
+    "ignoredSourceLangCodes": "源言語と同じ翻訳先言語コードは無視しました：{codes}",
     "partialExportFailed": "一部の言語のエクスポートに失敗しました：{items}",
     "userGuide": "利用ガイド",
-    "apiKeyPrivacy": "このブラウザにのみ保存され、サーバーには同期されません。",
+    "apiKeyPrivacy": "このブラウザーに保存され、選択したサービスへのリクエストで送信されます。組み込みまたは独自の中継を使うと、中継先にもキーと翻訳対象のテキストが送られます。",
     "dragAndDropText": "クリックまたはファイルをここにドラッグしてアップロード",
+    "dropFilesHere": "ファイルをここにドロップ",
+    "uploadFile": "アップロード",
     "supportedFormats": "対応フォーマット：",
+    "unsupportedFileFormat": "未対応のファイル形式です：{files}（対応フォーマット：{formats}）",
     "configuration": "設定",
     "operation": "操作",
     "optional": "任意",
     "pleaseWait": "お待ちください…",
-    "pasteUploadContent": "またはここにテキストを入力・貼り付け",
+    "batchProcessing": "処理中 {current}/{total}: {fileName}",
+    "batchResult": "一括処理が完了しました。{total} 件中 {exported} 件を出力しました。",
+    "browserDownloadRequested": "ブラウザーにダウンロードを依頼しました：{fileName}",
+    "emptyResult": "処理が完了しました。結果は空です。",
+    "loadExample": "例を読み込む",
+    "fileEncoding": "ファイルエンコーディング",
+    "resetDefaults": "デフォルトに戻す",
+    "selectPreset": "プリセットを選択",
+    "lineCount": "{count} 行",
+    "apiKey": "API キー",
+    "pasteUploadContent": "テキストを入力・貼り付け、またはファイルをここにドラッグ＆ドロップ",
     "example": "例",
     "sourceLanguage": "翻訳元言語",
     "targetLanguage": "翻訳先言語",
@@ -77,7 +91,7 @@
     "sameLanguageTarget": "翻訳元と翻訳先が同じ言語です。自動的に翻訳先を調整しました：",
     "sameLanguageSource": "翻訳元と翻訳先が同じ言語です。自動的に翻訳元を調整しました：",
     "enterApiKey": "APIキーを入力するか、無料APIに切り替えてください。",
-    "enterApiUrl": "「その他のプロバイダー設定」でAPIエンドポイントを設定してください。",
+    "enterApiUrl": "「翻訳サービスの設定」でAPIエンドポイントを設定してください。",
     "serviceUnavailable": "{service} に一時的に接続できません。ネットワークとサービスのアドレスを確認し、しばらくしてから再試行するか、別の翻訳サービスをご利用ください。",
     "serviceUnavailableSwitched": "{service} に一時的に接続できないため、{fallback} に自動で切り替えました。元のサービスを使い続ける場合は、確認後に設定で戻してください。",
     "noFileUploaded": "処理するファイルをアップロードしてください。",
@@ -85,13 +99,15 @@
     "noSourceText": "テキストを入力または貼り付けてください。",
     "textExtracted": "テキスト抽出完了、",
     "sourceArea": "入力エリア",
-    "resultArea": "結果エリア",
     "translationMode": "翻訳モード",
     "textProcessed": "処理完了",
     "updateCount": "更新された項目数",
     "startProcess": "処理開始",
-    "result": "処理結果",
+    "result": "結果",
     "exportSettingTooltip": "設定をファイルにエクスポート",
+    "exportSettingsShare": "共有用の設定をエクスポート",
+    "exportSettingsBackup": "認証情報を含むバックアップ",
+    "exportSettingsBackupWarning": "このファイルには API キーと接続設定が平文で含まれます。安全な場所に保管してください。",
     "importSettingTooltip": "ファイルから設定をインポート",
     "exportSettingSuccess": "設定をエクスポートしました",
     "exportSettingError": "エクスポートに失敗しました。再試行してください",
@@ -102,6 +118,13 @@
     "removeCharsAfterTranslationTooltip": "翻訳完了後に指定した文字を自動的に削除します（複数はスペースで区切る）",
     "search": "検索",
     "noMatches": "一致するツールがありません",
+    "selectAllSupported": "対応言語を全選択（{count}）",
+    "zipMultiLanguage": "ZIP でまとめてダウンロード",
+    "zipMultiLanguageTooltip": "多言語モードでは、このファイルの全訳文を 1 つの ZIP にまとめます。ブラウザが連続ダウンロードをブロックするのを防ぎます。ソースファイルごとに 1 つの ZIP です。",
+    "zipExported": "ZIP をエクスポートしました：{fileName}（{count} ファイル）",
+    "zipExportedToFolder": "{dir} に保存しました：{fileName}（ZIP、{count} ファイル）",
+    "zipTooLarge": "推定出力は約 {size} MB で、{limit} MB のパッキング上限を超えています — ファイルを個別にダウンロードします。ブラウザが連続ダウンロードをブロックする場合があります。このページでの複数ファイルのダウンロードを許可するか、書き出し先フォルダを設定してください。",
+    "zipExportFailed": "ZIP の書き出しに失敗し、個別保存も失敗しました：{error}",
     "clearAll": "すべてクリア",
     "cancel": "キャンセル",
     "apply": "適用",
@@ -115,7 +138,7 @@
     "requestTimeoutSec": "タイムアウト",
     "requestTimeoutSecTooltip": "リクエストあたりの最大待機時間（秒）。LLMの思考時間は長いため、180秒以上を推奨します。",
     "customExportFilename": "エクスポートファイル名の形式",
-    "customExportFilenameTooltip": "'{'name'}' = 元のファイル名, '{'lang'}' = 言語, '{'ext'}' = 拡張子, '{'date'}' = 日付, '{'time'}' = 時間；多言語モードでは '{'lang'}' が自動追加され、ファイル名の競合を防ぎます",
+    "customExportFilenameTooltip": "'{'name'}' = 元のファイル名, '{'lang'}' = 言語コード, '{'langName'}' = 言語名 (空白と括弧はアンダースコアに置き換わります), '{'ext'}' = 拡張子, '{'date'}' = 日付, '{'time'}' = 時間；多言語モードでは '{'lang'}' が自動追加され、ファイル名の競合を防ぎます。言語名は ISO 言語コードではないため、メディアサーバーが言語を自動認識できない場合があります。必要な場合は '{'lang'}' を使用してください。",
     "partialFailureTitle": "{count}行の翻訳に失敗しました",
     "partialFailureDesc": "これらの行は原文のまま残っており、ファイル構造は保たれています。再試行は該当行だけを送信し、残りはキャッシュから復元します。",
     "partialFailureWhy": "無料・自前サーバーで起きやすく、たいてい設定の問題ではありません。",
@@ -135,7 +158,7 @@
     "apiStatusFailed": "接続失敗",
     "apiStatusTimeout": "接続がタイムアウトしました",
     "testConnection": "接続テスト",
-    "moreProviderSettings": "その他のプロバイダー設定",
+    "translationServiceSettings": "翻訳サービスの設定",
     "format": "フォーマット",
     "formatTooltip": "フォーマット：空行および先頭・末尾の空白を除去",
     "resultToSource": "結果 ➔ 原文",
@@ -178,14 +201,12 @@
     "errorHint429": "リクエストが多すぎます。しばらくしてから再試行してください",
     "errorHint456": "今期の翻訳クォータを使い切りました",
     "errorHint5xx": "サーバーエラーです。しばらくしてから再試行してください",
-    "errorHintRelay": "ネットワークエラー（CORS 制限の可能性があります）。「その他のプロバイダー設定」で「API 中継」を有効にしてください",
-    "errorHintRelay403": "API が 403 Forbidden を返しました。「その他のプロバイダー設定」で「API 中継」を有効にしてください",
+    "errorHintRelay": "ネットワークエラー（CORS 制限の可能性があります）。「翻訳サービスの設定」で「API 中継」を有効にしてください",
+    "errorHintRelay403": "API が 403 Forbidden を返しました。「翻訳サービスの設定」で「API 中継」を有効にしてください",
     "errorHintCors": "このアドレスに接続できません。アドレスが正しいか、サービス側でクロスオリジン（CORS）が許可されているかを確認してください。自前のゲートウェイやローカルモデルでは自分で有効にする必要があります。または自分の API 中継をご利用ください",
     "errorHintGeminiKey": "Gemini に接続できません。まずネットワークを確認してください（一部のネットワークでは Google サービスに直接接続できません）。ネットワークに問題がなければ、2026年6月19日以降 Google は無制限の API キーを拒否しています。AI Studio でキーを再生成する（デフォルトで制限付き）か、Google Cloud コンソールで既存キーに Gemini API 制限を追加してください",
     "rateLimitCooldown": "レート制限に達したため少し待機し、自動的に再試行します",
     "faqHeading": "よくある質問",
-    "homeIndexEyebrow": "索引",
-    "homeCategoryEyebrow": "分類 {n} 件",
     "openNavigation": "ナビゲーションを開く",
     "goHome": "ホームへ戻る",
     "primaryNav": "メインナビゲーション",
@@ -197,7 +218,24 @@
     "selectLanguage": "言語を選択",
     "noMatchFound": "該当なし",
     "backToTop": "トップへ戻る",
-    "exportOptions": "エクスポートオプション"
+    "exportOptions": "エクスポートオプション",
+    "searchToolsPlaceholder": "ツールや形式を検索（SRT、Markdown、JSON など）…",
+    "quickJump": "クイック移動",
+    "recentTools": "最近使用",
+    "pinnedTools": "ピン留め",
+    "pinTool": "ピン留めする",
+    "unpinTool": "ピン留めを解除",
+    "featuredTranslation": "AI 翻訳",
+    "trustOpenSource": "無料・オープンソース",
+    "trustLocalFirst": "ローカルブラウザ処理",
+    "trustMultiEngine": "30+ AI エンジン",
+    "footerTagline": "無料・オープンソース · 処理はお使いのブラウザ内で完結",
+    "commandPaletteHint": "↑↓ 選択 · Enter 開く · Esc 閉じる",
+    "progressProbing": "接続を確認中…",
+    "progressRateLimited": "レート制限のため待機中…",
+    "resumeTranslation": "翻訳を再開",
+    "retranslate": "もう一度翻訳",
+    "batchFilesExported": "{count} 件のファイルを出力しました"
   },
   "tools": {
     "subtitleTranslator": {
@@ -206,7 +244,7 @@
     },
     "jsonTranslate": {
       "title": "i18n JSON翻訳",
-      "description": "i18n 言語ファイルを一括翻訳、JSONPath マッチとキー名マッピングに対応"
+      "description": "i18n 言語ファイルを一括翻訳、JSONPath マッチとフィールドマッピングに対応"
     },
     "mdTranslator": {
       "title": "Markdown翻訳",
@@ -230,7 +268,7 @@
     },
     "dataBatch": {
       "title": "データ一括処理",
-      "description": "Excel 表データの一括重複削除・列抽出・テキスト結合、複数ルールを順次実行"
+      "description": "表のデータを貼り付けると、最初の2列を基準に重複を除き、3列目を抽出します。2列目が Approved の場合は、3列目も重複判定に使います。"
     },
     "textJoiner": {
       "title": "テキスト結合ツール",
@@ -249,7 +287,7 @@
       "description": "フィールド値のマッピングと移行、JSONPath位置特定に対応"
     },
     "jsonValueSwapper": {
-      "title": "JSONキー値交換",
+      "title": "JSONフィールド値交換",
       "description": "2つのフィールドの値をワンクリックで交換"
     },
     "jsonNodeInserter": {
@@ -270,7 +308,7 @@
     },
     "dataParserImgPrompt": {
       "title": "IMGPromptデータ生成",
-      "description": "IMGPrompt JSONデータを一括生成"
+      "description": "IMGPrompt JSON 語彙データの一括生成とプレビュー"
     },
     "textDiff": {
       "title": "テキスト差分",
@@ -278,7 +316,7 @@
     },
     "braceExpander": {
       "title": "ブレース展開",
-      "description": "1 行のテンプレートから完全なリストへ一括展開（bash のブレース展開と同じ構文）",
+      "description": "1 行のテンプレートから完全なリストへ一括展開（Bash のブレース展開に対応）",
       "metaTitle": "ブレース展開ツール - 1 行のテンプレートからリストへ一括展開",
       "metaDescription": "テンプレート 1 行から完全なリストへ一括展開。f{1..100}pd_ever_od30_{tag,bal} のようなテンプレート 1 行で全組み合わせを出力します。範囲・ステップ・ゼロ埋め・リスト・複数行テンプレートに対応し、ブラウザ内で処理します。",
       "faq": [
@@ -292,15 +330,11 @@
         },
         {
           "q": "tag を全部並べてから bal を並べるには？",
-          "a": "「詳細設定」で「出力順」を「グループ」に切り替えます（一番右の変数がすべて展開されてから次に進みます）。複数のテンプレート行を書いて個別に展開させることもできます。"
+          "a": "「出力順」を「グループ」に切り替えます（一番右の変数がすべて展開されてから次に進みます）。複数のテンプレート行を書いて個別に展開させることもできます。"
         },
         {
           "q": "対応する構文は？",
-          "a": "bash のブレース展開と同じです。整数範囲、アルファベット範囲 {a..e}、ステップ、ゼロ埋め、リスト。\\{ \\} \\, はリテラル。出力は bash と1行ずつ一致します。"
-        },
-        {
-          "q": "複数の変数の順序はどう制御しますか？",
-          "a": "テンプレート直下の「出力順」スイッチを使います。**交差**は bash と同じ（f1_tag、f1_bal、f2_tag…）、**グループ**は一番右の変数を最後まで出すので tag を全部出してから bal を全部出します。どちらのモードでも項目は同じで、順序だけが異なります。"
+          "a": "整数・アルファベット範囲、ステップ、ゼロ埋め、リスト。上限は 10,000 行です。範囲かリストを絞ってください。"
         },
         {
           "q": "テンプレートはサーバーに保存されますか？",
@@ -337,7 +371,7 @@
     "title": "ToolsByAI | 無料で使えるAI翻訳＆データ処理ツール集",
     "description": "ToolsByAI、20 個の無料ツール：字幕・Markdown・JSON i18n 翻訳、テキストや JSON 一括処理。30+ AI エンジン。",
     "homeTitle": "ToolsByAI ツールセット",
-    "homeDescription": "20 ツール。多言語翻訳、テキスト処理、JSONデータ変換など、開発者とクリエイターの効率向上を支援。",
+    "homeDescription": "テキストやファイルをまとめて処理し、1行ずつ編集したり何度もコピーして貼り付けたりする手間を省けます。",
     "ogTitle": "ToolsByAI | 無料で使えるAI翻訳＆データ処理ツール集",
     "ogDescription": "ToolsByAI、20 個の無料ツール：字幕・Markdown・JSON i18n 翻訳、テキストや JSON 一括処理。30+ AI エンジン。"
   },
@@ -366,23 +400,19 @@
   },
   "NotFound": {
     "title": "ページが見つかりません",
-    "description": "アクセスしたページは存在しないか移動されました。",
-    "goHome": "ホームへ戻る"
+    "description": "アクセスしたページは存在しないか移動されました。"
   },
   "BraceExpander": {
-    "clientDescription": "テンプレート1行で bash のブレース展開を使いフィールド名をまとめて生成",
-    "templateTitle": "テンプレート",
+    "clientDescription": "Bash のブレース展開を使い、1つのテンプレートから番号、ファイル名、フィールド名の一覧を一括生成できます。",
     "template": "テンプレート",
     "templateTooltip": "1行につき1つのテンプレート。独立に展開され順番どおり連結されます",
-    "templateHint": "bash のブレース展開と同じ構文：'{'1..100'}' 範囲、'{'1..100..2'}' ステップ、'{'001..100'}' ゼロ埋め、'{'a,b'}' リスト、\\'{' \\'}' \\, リテラル。左の括弧が外側です。",
+    "templateHint": "複数行は行順に独立して展開されます。文字としての括弧やカンマは \\'{' \\'}' \\, でエスケープします。",
     "order": "出力順",
     "orderTooltip": "複数の花括号でどれが最もゆっくり進むか。「交差」は bash と同じで各変数が順に交代します。「グループ」は一番右の変数を最後まで出してから左が次に進みます。",
     "orderInterleave": "交差",
     "orderGrouped": "グループ",
     "history": "テンプレート履歴",
     "historyTooltip": "よく使うレシピを残せます",
-    "historyPlaceholder": "保存したテンプレートを選ぶ",
-    "historyEmpty": "履歴はまだありません",
     "saveCurrent": "現在のテンプレートを保存",
     "deleteHistory": "保存したテンプレートを削除",
     "deleteHistoryConfirm": "この保存済みテンプレートを削除しますか？",
@@ -396,6 +426,22 @@
     "limitTitle": "展開結果が上限を超えたため生成しません",
     "limitHint": "上限は {max} 行です。範囲かリストを絞ってください。",
     "emptyTitle": "まだ出力はありません",
-    "emptyHint": "上にテンプレートを書くと、展開結果がここに出ます"
+    "emptyHint": "テンプレートを入力するか例を選ぶと、展開結果がリアルタイムで表示されます",
+    "templatePlaceholder": "テンプレートを入力（例: img_'{'001..010'}'.png）",
+    "syntaxRange": "範囲",
+    "syntaxPad": "ゼロ埋め",
+    "syntaxStep": "増分",
+    "syntaxAlpha": "英字",
+    "syntaxList": "列挙",
+    "unclosedBraceHint": "閉じられていない '{' があるため、そのまま文字として保持しています",
+    "formatLines": "改行区切り",
+    "formatComma": "カンマ区切り",
+    "formatSqlIn": "SQL IN",
+    "formatJsonArray": "JSON 配列",
+    "itemCount": "{count} 件",
+    "examplePad": "連番ファイル名",
+    "exampleFields": "項目の組み合わせ",
+    "exampleUrls": "URL 一括生成",
+    "exampleStep": "英字と増分"
   }
 }
