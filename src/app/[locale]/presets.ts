@@ -3,6 +3,64 @@
  * Kept free of React / Ant Design imports so logic stays easy to reuse and test.
  */
 
+import type { ExpandOrder, ZipAlign } from "./expand";
+
+export interface OrderOptionMeta {
+  value: ExpandOrder;
+  labelKey: "orderInterleave" | "orderGrouped" | "orderZip";
+  hintKey: "orderInterleaveHint" | "orderGroupedHint" | "orderZipHint";
+  example: string;
+}
+
+export const ORDER_OPTIONS: readonly OrderOptionMeta[] = [
+  {
+    value: "interleave",
+    labelKey: "orderInterleave",
+    hintKey: "orderInterleaveHint",
+    example: "{1..2}_{a,b} → 1_a, 1_b, 2_a, 2_b",
+  },
+  {
+    value: "grouped",
+    labelKey: "orderGrouped",
+    hintKey: "orderGroupedHint",
+    example: "{1..2}_{a,b} → 1_a, 2_a, 1_b, 2_b",
+  },
+  {
+    value: "zip",
+    labelKey: "orderZip",
+    hintKey: "orderZipHint",
+    example: "{1..2}_{a,b} → 1_a, 2_b",
+  },
+];
+
+export interface ZipAlignOptionMeta {
+  value: ZipAlign;
+  labelKey: "zipAlignTruncate" | "zipAlignCycle" | "zipAlignPad";
+  hintKey: "zipAlignTruncateHint" | "zipAlignCycleHint" | "zipAlignPadHint";
+  example: string;
+}
+
+export const ZIP_ALIGN_OPTIONS: readonly ZipAlignOptionMeta[] = [
+  {
+    value: "truncate",
+    labelKey: "zipAlignTruncate",
+    hintKey: "zipAlignTruncateHint",
+    example: "{1..3}_{a,b} → 1_a, 2_b",
+  },
+  {
+    value: "cycle",
+    labelKey: "zipAlignCycle",
+    hintKey: "zipAlignCycleHint",
+    example: "{1..3}_{a,b} → 1_a, 2_b, 3_a",
+  },
+  {
+    value: "pad",
+    labelKey: "zipAlignPad",
+    hintKey: "zipAlignPadHint",
+    example: "{1..3}_{a,b} → 1_a, 2_b, 3_",
+  },
+];
+
 export interface SyntaxSnippet {
   key: "syntaxRange" | "syntaxPad" | "syntaxStep" | "syntaxAlpha" | "syntaxList";
   snippet: string;
@@ -19,16 +77,18 @@ export const SYNTAX_SNIPPETS: readonly SyntaxSnippet[] = [
 
 export interface AssemblyPreset {
   key: "formatLines" | "formatComma" | "formatSqlIn" | "formatJsonArray";
+  tooltipKey: "formatLinesTooltip" | "formatCommaTooltip" | "formatSqlInTooltip" | "formatJsonArrayTooltip";
+  preview: string;
   lineSeparator: string;
   prefix: string;
   suffix: string;
 }
 
 export const ASSEMBLY_PRESETS: readonly AssemblyPreset[] = [
-  { key: "formatLines", lineSeparator: "\\n", prefix: "", suffix: "" },
-  { key: "formatComma", lineSeparator: ", ", prefix: "", suffix: "" },
-  { key: "formatSqlIn", lineSeparator: "', '", prefix: "('", suffix: "')" },
-  { key: "formatJsonArray", lineSeparator: '", "', prefix: '["', suffix: '"]' },
+  { key: "formatLines", tooltipKey: "formatLinesTooltip", preview: "a ↵ b ↵ c", lineSeparator: "\\n", prefix: "", suffix: "" },
+  { key: "formatComma", tooltipKey: "formatCommaTooltip", preview: "a, b, c", lineSeparator: ", ", prefix: "", suffix: "" },
+  { key: "formatSqlIn", tooltipKey: "formatSqlInTooltip", preview: "('a', 'b', 'c')", lineSeparator: "', '", prefix: "('", suffix: "')" },
+  { key: "formatJsonArray", tooltipKey: "formatJsonArrayTooltip", preview: '["a", "b", "c"]', lineSeparator: '", "', prefix: '["', suffix: '"]' },
 ];
 
 export const matchAssemblyPreset = (lineSeparator: string, prefix: string, suffix: string): string =>

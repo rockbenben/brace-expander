@@ -20,19 +20,30 @@ export const MAX_EXPANSIONS = 10_000;
  *   → `1tag 1bal 2tag 2bal`）。这是默认。
  * - `grouped`：右侧变量最慢，左边那个**整个跑完**再换下一个（同样模板 → `1tag 2tag 1bal 2bal`）。
  *   需要「先列完全部 tag，再列完全部 bal」时用；条目集合与顺序无关，只换排列。
+ * - `zip`：同行多个花括号按位置**一一配对**，不做笛卡尔积（`{1..3}_{a,b,c}` → `1_a 2_b 3_c`）。
+ *   组长度不一致时按 `zipAlign` 策略处理：默认 `truncate`（截断到最短组）、`cycle`（循环短组）、`pad`（短组补空）。
  *
- * ⚠ 只有 `interleave` 与 bash 逐行一致 —— `grouped` 是**本工具有意偏离**的第二处
- * （第一处是展开上限），测试里它不参与 bash 对表。
+ * ⚠ 只有 `interleave` 与 bash 逐行一致 —— `grouped` 和 `zip` 是**本工具有意偏离**的地方
+ * （连同展开上限），测试里它们不参与 bash 对表。
  */
-export type ExpandOrder = "interleave" | "grouped";
+export type ExpandOrder = "interleave" | "grouped" | "zip";
 
-export type ExpandCtx = { limit: number; order: ExpandOrder };
+export type ZipAlign = "truncate" | "cycle" | "pad";
 
-export const DEFAULT_CTX: ExpandCtx = { limit: MAX_EXPANSIONS, order: "interleave" };
+export type ZipMismatch = { min: number; max: number };
 
-const ctxOf = (o?: Partial<ExpandCtx>): ExpandCtx => ({
+export type ExpandCtx = { limit: number; order: ExpandOrder; zipAlign: ZipAlign };
+
+type InternalCtx = ExpandCtx & {
+  onZipMismatch?: (mismatch: ZipMismatch) => void;
+};
+
+export const DEFAULT_CTX: ExpandCtx = { limit: MAX_EXPANSIONS, order: "interleave", zipAlign: "truncate" };
+
+const ctxOf = (o?: Partial<ExpandCtx>): InternalCtx => ({
   limit: o?.limit ?? DEFAULT_CTX.limit,
   order: o?.order ?? DEFAULT_CTX.order,
+  zipAlign: o?.zipAlign ?? DEFAULT_CTX.zipAlign,
 });
 
 class LimitExceeded extends Error {}
@@ -90,7 +101,7 @@ const emitRange = (from: number, to: number, step: number, pad: number, limit: n
  *  - 起始 > 终止照样展开成倒序；`{1..0}` → `1 0`（两步，既不是倒序也不是空）
  *  - 补零宽度**只取起始值**，`{001..10}` → `001 … 010`，跨零或负数亦保持字面宽度
  */
-const parseRange = (body: string, ctx: ExpandCtx): string[] | null => {
+const parseRange = (body: string, ctx: InternalCtx): string[] | null => {
   const parts = body.split("..");
   if (parts.length < 2 || parts.length > 3) return null;
   const [rawStart, rawEnd, rawStep] = parts;
@@ -166,7 +177,9 @@ const pushBounded = (arr: string[], limit: number): string[] => {
 };
 
 /**
- * 一组花括号的内容 → 展开项。返回 null 表示整组不展开（按字面量保留）。
+ * 一组花括号的内容 → 展开项与动态标记。
+ * `dynamic: false` 表示这组只是字面花括号（例如 `{id}`、`{}`、`{1..}`），
+ * 在 `zip` 模式下保留为字面量，不参与按位配对长度计算。
  *
  * **外层花括号什么时候去、什么时候留**，这是与 bash 对齐最难的一条，实测归纳如下：
  *
@@ -182,24 +195,108 @@ const pushBounded = (arr: string[], limit: number): string[] => {
  *
  * 一句话：**有顶层逗号、合法区间、或顶层有 `..` 才去掉外层，其余一律保留**。
  */
-const parseGroup = (body: string, ctx: ExpandCtx): string[] | null => {
+type ParsedGroup = { items: string[]; dynamic: boolean };
+
+const parseGroup = (body: string, ctx: InternalCtx): ParsedGroup => {
   // ① 顶层逗号 → 列表。项内可能还嵌着组（`{a,{1..2}}`），bash 会继续展开 —— 递归放在**这里**，
   //    不能放到 expandRaw 的拼接循环里：那边再递归一次就与本函数互相调用，成死循环。
   const items = splitTopLevel(body);
-  if (items.length > 1) return pushBounded(items.flatMap((item) => expandRaw(item, ctx)), ctx.limit);
+  if (items.length > 1) {
+    return { items: pushBounded(items.flatMap((item) => expandRaw(item, ctx)), ctx.limit), dynamic: true };
+  }
 
   // ② 合法区间
   const range = parseRange(body, ctx);
-  if (range) return range;
+  if (range) return { items: range, dynamic: true };
 
   // ③ 顶层有 `..` 但端点不是纯整数/单字母（端点里套了花括号）：展开后当列表，外层去掉
   if (hasTopLevelDots(body)) {
     const inner = expandRaw(body, ctx).flatMap((s) => splitTopLevel(s));
-    return inner.length > 1 ? pushBounded(inner, ctx.limit) : [`{${inner[0]}}`];
+    return inner.length > 1
+      ? { items: pushBounded(inner, ctx.limit), dynamic: true }
+      : { items: [`{${inner[0]}}`], dynamic: false };
   }
 
   // ④ 其余：bash 保留外层花括号，只展开里面的内容
-  return pushBounded(expandRaw(body, ctx).map((s) => `{${s}}`), ctx.limit);
+  const inner = pushBounded(expandRaw(body, ctx).map((s) => `{${s}}`), ctx.limit);
+  return { items: inner, dynamic: inner.length > 1 };
+};
+
+type ZipSegment =
+  | { kind: "literal"; text: string }
+  | { kind: "group"; items: string[] };
+
+/**
+ * `zip` 模式下的单行展开：把同行所有动态花括号组按索引一一配对，
+ * 静态字面花括号（如 `{id}`、`{}`、`{1..}`）并入字面片段不参与长度统计。
+ */
+const expandRawZip = (s: string, ctx: InternalCtx): string[] => {
+  const segments: ZipSegment[] = [];
+  let literal = "";
+  let i = 0;
+
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "\\" && i + 1 < s.length) {
+      literal += s[i + 1];
+      i += 2;
+      continue;
+    }
+    if (c === "{") {
+      const close = findClose(s, i);
+      if (close !== -1) {
+        const group = parseGroup(s.slice(i + 1, close), ctx);
+        if (group.dynamic) {
+          if (literal) {
+            segments.push({ kind: "literal", text: literal });
+            literal = "";
+          }
+          segments.push({ kind: "group", items: group.items });
+        } else {
+          literal += group.items[0] ?? "";
+        }
+        i = close + 1;
+        continue;
+      }
+    }
+    literal += c;
+    i++;
+  }
+
+  if (literal) segments.push({ kind: "literal", text: literal });
+
+  const groups = segments.filter((seg): seg is { kind: "group"; items: string[] } => seg.kind === "group");
+  if (groups.length === 0) return [literal];
+
+  let minLen = groups[0].items.length;
+  let maxLen = minLen;
+  for (let k = 1; k < groups.length; k++) {
+    const len = groups[k].items.length;
+    if (len < minLen) minLen = len;
+    if (len > maxLen) maxLen = len;
+  }
+
+  if (groups.length >= 2 && minLen !== maxLen) {
+    ctx.onZipMismatch?.({ min: minLen, max: maxLen });
+  }
+  const count = ctx.zipAlign === "truncate" ? minLen : maxLen;
+  if (count > ctx.limit) throw new LimitExceeded();
+
+  const out: string[] = [];
+  for (let idx = 0; idx < count; idx++) {
+    let line = "";
+    for (const seg of segments) {
+      if (seg.kind === "literal") {
+        line += seg.text;
+      } else if (idx < seg.items.length) {
+        line += seg.items[idx];
+      } else if (ctx.zipAlign === "cycle") {
+        line += seg.items[idx % seg.items.length];
+      }
+    }
+    out.push(line);
+  }
+  return out;
 };
 
 /**
@@ -207,7 +304,8 @@ const parseGroup = (body: string, ctx: ExpandCtx): string[] | null => {
  * `{a,}` 单独出现时 bash 只出一项 `a`，而 `X{a,}Y` 出两项 `XaY`/`XY`。
  * 只有在展开彻底结束、字符串确实为空时才丢，递归中途丢会把 `X{a,}Y` 的第二项吃掉。
  */
-const expandRaw = (s: string, ctx: ExpandCtx): string[] => {
+const expandRaw = (s: string, ctx: InternalCtx): string[] => {
+  if (ctx.order === "zip") return expandRawZip(s, ctx);
   let prefix = "";
   let i = 0;
   while (i < s.length) {
@@ -217,34 +315,32 @@ const expandRaw = (s: string, ctx: ExpandCtx): string[] => {
     if (c === "{") {
       const close = findClose(s, i);
       if (close !== -1) {
-        const items = parseGroup(s.slice(i + 1, close), ctx);
-        if (items) {
-          const tails = expandRaw(s.slice(close + 1), ctx);
-          const out: string[] = [];
-          // items 已在 parseGroup 里递归展开完毕，这里**只做拼接** —— 再递归一次就成了
-          // parseGroup ⇄ expandRaw 的互相调用（`{a}` 会直接把栈打爆）
-          //
-          // ⚠ **两层循环的先后就是「哪个变量跑得慢」**，整个分组/交叉特性只差这两行：
-          // 笛卡尔积预检：乘积已超上限时毫秒级判负，无需逐个拼串分配内存
-          if (items.length * tails.length > ctx.limit) throw new LimitExceeded();
+        const { items } = parseGroup(s.slice(i + 1, close), ctx);
+        const tails = expandRaw(s.slice(close + 1), ctx);
+        const out: string[] = [];
+        // items 已在 parseGroup 里递归展开完毕，这里**只做拼接** —— 再递归一次就成了
+        // parseGroup ⇄ expandRaw 的互相调用（`{a}` 会直接把栈打爆）
+        //
+        // ⚠ **两层循环的先后就是「哪个变量跑得慢」**，整个分组/交叉特性只差这两行：
+        // 笛卡尔积预检：乘积已超上限时毫秒级判负，无需逐个拼串分配内存
+        if (items.length * tails.length > ctx.limit) throw new LimitExceeded();
 
-          if (ctx.order === "grouped") {
-            for (const tail of tails) {
-              for (const item of items) {
-                out.push(prefix + item + tail);
-                if (out.length > ctx.limit) throw new LimitExceeded();
-              }
-            }
-          } else {
+        if (ctx.order === "grouped") {
+          for (const tail of tails) {
             for (const item of items) {
-              for (const tail of tails) {
-                out.push(prefix + item + tail);
-                if (out.length > ctx.limit) throw new LimitExceeded();
-              }
+              out.push(prefix + item + tail);
+              if (out.length > ctx.limit) throw new LimitExceeded();
             }
           }
-          return out;
+        } else {
+          for (const item of items) {
+            for (const tail of tails) {
+              out.push(prefix + item + tail);
+              if (out.length > ctx.limit) throw new LimitExceeded();
+            }
+          }
         }
+        return out;
       }
       // 不是合法展开组 → 花括号当字面量，继续往后找下一组
       prefix += c;
@@ -257,6 +353,18 @@ const expandRaw = (s: string, ctx: ExpandCtx): string[] => {
   return [prefix];
 };
 
+const expandTemplateInternal = (template: string, ctx: InternalCtx): string[] => {
+  const out: string[] = [];
+  for (const line of template.split(/\r?\n/)) {
+    for (const v of expandRaw(line, { ...ctx, limit: ctx.limit - out.length })) {
+      if (v === "") continue;
+      out.push(v);
+      if (out.length > ctx.limit) throw new LimitExceeded();
+    }
+  }
+  return out;
+};
+
 /** 单行展开。空串在最外层丢弃 —— 见 `expandRaw` 的注释。 */
 export const expandLine = (template: string, opts?: Partial<ExpandCtx>): string[] =>
   expandRaw(template, ctxOf(opts)).filter((x) => x !== "");
@@ -267,26 +375,25 @@ export const expandLine = (template: string, opts?: Partial<ExpandCtx>): string[
  *    因为那是你手写的分行，不存在"交错"的语义。
  * 空行不产出空行 —— textarea 末尾的换行不该变成一条空结果。
  */
-export const expandTemplate = (template: string, opts?: Partial<ExpandCtx>): string[] => {
-  const ctx = ctxOf(opts);
-  const out: string[] = [];
-  for (const line of template.split(/\r?\n/)) {
-    for (const v of expandLine(line, { ...ctx, limit: ctx.limit - out.length })) {
-      out.push(v);
-      if (out.length > ctx.limit) throw new LimitExceeded();
-    }
-  }
-  return out;
-};
+export const expandTemplate = (template: string, opts?: Partial<ExpandCtx>): string[] =>
+  expandTemplateInternal(template, ctxOf(opts));
 
 export type ExpandResult =
-  | { ok: true; lines: string[] }
+  | { ok: true; lines: string[]; zipMismatch?: ZipMismatch }
   | { ok: false; reason: "limit" };
 
 /** 对外入口：把"超上限"变成一种可展示的结论，而不是异常或静默截断。 */
 export const expand = (template: string, opts?: Partial<ExpandCtx>): ExpandResult => {
+  let zipMismatch: ZipMismatch | undefined;
+  const ctx: InternalCtx = {
+    ...ctxOf(opts),
+    onZipMismatch: (mismatch) => {
+      if (!zipMismatch) zipMismatch = mismatch;
+    },
+  };
   try {
-    return { ok: true, lines: expandTemplate(template, opts) };
+    const lines = expandTemplateInternal(template, ctx);
+    return zipMismatch ? { ok: true, lines, zipMismatch } : { ok: true, lines };
   } catch (e) {
     if (e instanceof LimitExceeded) return { ok: false, reason: "limit" };
     throw e;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { Alert, App, Button, Input, Popconfirm, Segmented, Tooltip, type GetRef } from "antd";
+import { Alert, App, Button, Input, Popconfirm, Segmented, Tooltip, theme, type GetRef } from "antd";
 import { ClearOutlined, CopyOutlined, DownloadOutlined, InfoCircleOutlined, PartitionOutlined, SaveOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
 import StatsFooter from "@/app/components/StatsFooter";
@@ -12,8 +12,8 @@ import { usePresetCollection } from "@/app/hooks/usePresetCollection";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { parseEscapeChars } from "@/app/utils";
 import styles from "./braceExpander.module.css";
-import { expand, MAX_EXPANSIONS, type ExpandOrder } from "./expand";
-import { ASSEMBLY_PRESETS, EXAMPLE_TEMPLATES, hasUnclosedBrace, LIMIT_EXAMPLE, matchAssemblyPreset, SYNTAX_SNIPPETS } from "./presets";
+import { expand, MAX_EXPANSIONS, type ExpandOrder, type ZipAlign } from "./expand";
+import { ASSEMBLY_PRESETS, EXAMPLE_TEMPLATES, hasUnclosedBrace, LIMIT_EXAMPLE, matchAssemblyPreset, ORDER_OPTIONS, SYNTAX_SNIPPETS, ZIP_ALIGN_OPTIONS } from "./presets";
 
 const { TextArea } = Input;
 
@@ -25,9 +25,11 @@ const BraceExpander = () => {
   const { copyToClipboard } = useCopyToClipboard();
   const exportFile = useFileExport();
   const { message } = App.useApp();
+  const { token } = theme.useToken();
 
   const [template, setTemplate] = useLocalStorage("brace-expander-template", "");
   const [order, setOrder] = useLocalStorage<ExpandOrder>("brace-expander-order", "interleave");
+  const [zipAlign, setZipAlign] = useLocalStorage<ZipAlign>("brace-expander-zipAlign", "truncate");
   const [lineSeparator, setLineSeparator] = useLocalStorage("brace-expander-lineSeparator", "\\n");
   const [prefix, setPrefix] = useLocalStorage("brace-expander-prefix", "");
   const [suffix, setSuffix] = useLocalStorage("brace-expander-suffix", "");
@@ -71,9 +73,14 @@ const BraceExpander = () => {
   }, [template]);
 
   // 实时展开。命中上限时返回 { ok:false } —— 明确不生成，而不是静默截断。
-  const result = useMemo(() => (template.trim() ? expand(template, { order }) : null), [template, order]);
+  const result = useMemo(() => (template.trim() ? expand(template, { order, zipAlign }) : null), [template, order, zipAlign]);
 
   const overLimit = result !== null && !result.ok;
+  const zipMismatch = result && result.ok ? result.zipMismatch : undefined;
+  const canSwitchToZip = useMemo(
+    () => overLimit && order !== "zip" && expand(template, { order: "zip", zipAlign }).ok,
+    [overLimit, order, template, zipAlign],
+  );
   const itemCount = result && result.ok ? result.lines.length : 0;
 
   const text = useMemo(() => {
@@ -84,11 +91,12 @@ const BraceExpander = () => {
   const stats = useTextStats(text);
   const unclosedBrace = useMemo(() => hasUnclosedBrace(template), [template]);
   const activeFormat = matchAssemblyPreset(lineSeparator, prefix, suffix);
+  const activeOrderMeta = ORDER_OPTIONS.find((o) => o.value === order) ?? ORDER_OPTIONS[0];
 
   const examplePreviews = useMemo(
     () =>
       EXAMPLE_TEMPLATES.map((ex) => {
-        const expanded = expand(ex.template, { order });
+        const expanded = expand(ex.template, { order, zipAlign });
         const lines = expanded.ok ? expanded.lines : [];
         const previewLines = lines.slice(0, 4);
         const remaining = lines.length - previewLines.length;
@@ -97,7 +105,7 @@ const BraceExpander = () => {
           preview: remaining > 0 ? [...previewLines, `… (+${remaining})`].join("\n") : previewLines.join("\n"),
         };
       }),
-    [order],
+    [order, zipAlign],
   );
 
   const saveCurrent = () => {
@@ -142,16 +150,18 @@ const BraceExpander = () => {
             </span>
             <span className={styles.spacer} />
             <span className={styles.tools}>
-              <Button
-                type="text"
-                size="small"
-                icon={<SaveOutlined aria-hidden />}
-                onClick={saveCurrent}
-                disabled={!template.trim()}
-                aria-label={t("saveCurrent")}
-              >
-                {t("saveCurrent")}
-              </Button>
+              <Tooltip title={t("historyTooltip")}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<SaveOutlined aria-hidden />}
+                  onClick={saveCurrent}
+                  disabled={!template.trim()}
+                  aria-label={t("saveCurrent")}
+                >
+                  {t("saveCurrent")}
+                </Button>
+              </Tooltip>
               <Button
                 type="text"
                 danger
@@ -183,7 +193,15 @@ const BraceExpander = () => {
 
             <div className={styles.syntaxRow}>
               {SYNTAX_SNIPPETS.map((item) => (
-                <Tooltip key={item.key} title={<span className="font-mono">{`${item.snippet} → ${item.preview}`}</span>}>
+                <Tooltip
+                  key={item.key}
+                  title={
+                    <div className={styles.tooltipStack}>
+                      <span>{t("syntaxInsertHint")}</span>
+                      <span className={styles.tooltipCode} dir="ltr">{`${item.snippet} → ${item.preview}`}</span>
+                    </div>
+                  }
+                >
                   <button
                     type="button"
                     className={styles.syntaxChip}
@@ -206,86 +224,162 @@ const BraceExpander = () => {
               </div>
             )}
 
-            <div className={styles.orderRow}>
-              <Tooltip title={t("orderTooltip")}>
-                <span className={styles.fieldLabel}>{t("order")}</span>
-              </Tooltip>
-              <Segmented
-                className={styles.orderSegmented}
-                block
-                value={order}
-                onChange={(v) => setOrder(v as ExpandOrder)}
-                options={[
-                  { label: t("orderInterleave"), value: "interleave" },
-                  { label: t("orderGrouped"), value: "grouped" },
-                ]}
-              />
-            </div>
-
             <div className={styles.subSection}>
-              <div className={styles.subHeader}>
-                <span className={styles.subTitle}>{t("sectionAssembly")}</span>
-                <div className={styles.presetRow}>
-                  {ASSEMBLY_PRESETS.map((preset) => (
-                    <Button
-                      key={preset.key}
-                      size="small"
-                      type={activeFormat === preset.key ? "primary" : "text"}
-                      onClick={() => applyAssemblyPreset(preset.key)}
-                    >
-                      {t(preset.key)}
-                    </Button>
-                  ))}
+              <div className={styles.settingsGroup}>
+                <div className={styles.orderRow}>
+                  <Tooltip title={t("orderTooltip")}>
+                    <span className={`${styles.subTitle} ${styles.helpLabel}`}>{t("order")}</span>
+                  </Tooltip>
+                  <Segmented
+                    size="small"
+                    className={styles.orderSegmented}
+                    block
+                    value={order}
+                    onChange={(v) => setOrder(v as ExpandOrder)}
+                    options={ORDER_OPTIONS.map((opt) => ({
+                      value: opt.value,
+                      label: (
+                        <Tooltip
+                          title={
+                            <div className={styles.tooltipStack}>
+                              <span>{t(opt.hintKey)}</span>
+                              <span className={styles.tooltipCode} dir="ltr">{opt.example}</span>
+                            </div>
+                          }
+                        >
+                          <span className={styles.segmentedOptionLabel}>{t(opt.labelKey)}</span>
+                        </Tooltip>
+                      ),
+                    }))}
+                  />
                 </div>
+
+                <p className={styles.orderHint}>
+                  <span>{t(activeOrderMeta.hintKey)}</span>
+                  <code className={styles.inlineExample} dir="ltr">{activeOrderMeta.example}</code>
+                </p>
+
+                {zipMismatch && (
+                  <div
+                    className={styles.mismatchStrip}
+                    style={{ borderInlineStartColor: zipAlign === "truncate" ? token.colorWarning : token.colorPrimary }}
+                  >
+                    <span className={styles.mismatchText} role="status">
+                      {t(
+                        zipAlign === "cycle"
+                          ? "zipMismatchCycle"
+                          : zipAlign === "pad"
+                            ? "zipMismatchPad"
+                            : "zipMismatchHint",
+                        {
+                          min: countFormatter.format(zipMismatch.min),
+                          max: countFormatter.format(zipMismatch.max),
+                        },
+                      )}
+                    </span>
+                    <div className={styles.zipAlignControl}>
+                      <span className={styles.zipAlignLabel}>{t("zipAlignLabel")}</span>
+                      <Segmented
+                        size="small"
+                        value={zipAlign}
+                        onChange={(v) => setZipAlign(v as ZipAlign)}
+                        options={ZIP_ALIGN_OPTIONS.map((opt) => ({
+                          value: opt.value,
+                          label: (
+                            <Tooltip
+                              title={
+                                <div className={styles.tooltipStack}>
+                                  <span>{t(opt.hintKey)}</span>
+                                  <span className={styles.tooltipCode} dir="ltr">{opt.example}</span>
+                                </div>
+                              }
+                            >
+                              <span className={styles.segmentedOptionLabel}>{t(opt.labelKey)}</span>
+                            </Tooltip>
+                          ),
+                        }))}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className={styles.assemblyFields}>
-                <div className={styles.compactField}>
-                  <Tooltip title={tCommon("supportEscapeChars")}>
-                    <label htmlFor="be-line-separator" className={styles.compactLabel}>
-                      {t("lineSeparator")}
-                    </label>
-                  </Tooltip>
-                  <Input
-                    id="be-line-separator"
-                    size="small"
-                    className={styles.monoInput}
-                    value={lineSeparator}
-                    onChange={(e) => setLineSeparator(e.target.value)}
-                    aria-label={t("lineSeparator")}
-                  />
+              <div className={styles.subDivider} />
+
+              <div className={styles.settingsGroup}>
+                <div className={styles.subHeader}>
+                  <span className={styles.subTitle}>{t("sectionAssembly")}</span>
+                  <div className={styles.presetRow}>
+                    {ASSEMBLY_PRESETS.map((preset) => (
+                      <Tooltip
+                        key={preset.key}
+                        title={
+                          <div className={styles.tooltipStack}>
+                            <span>{t(preset.tooltipKey)}</span>
+                            <span className={styles.tooltipCode} dir="ltr">{preset.preview}</span>
+                          </div>
+                        }
+                      >
+                        <Button
+                          size="small"
+                          type={activeFormat === preset.key ? "primary" : "text"}
+                          onClick={() => applyAssemblyPreset(preset.key)}
+                        >
+                          {t(preset.key)}
+                        </Button>
+                      </Tooltip>
+                    ))}
+                  </div>
                 </div>
-                <div className={styles.compactField}>
-                  <Tooltip title={tCommon("supportEscapeChars")}>
-                    <label htmlFor="be-prefix" className={styles.compactLabel}>
-                      {t("prefix")}
-                    </label>
-                  </Tooltip>
-                  <Input
-                    id="be-prefix"
-                    size="small"
-                    className={styles.monoInput}
-                    value={prefix}
-                    onChange={(e) => setPrefix(e.target.value)}
-                    aria-label={t("prefix")}
-                    allowClear
-                  />
-                </div>
-                <div className={styles.compactField}>
-                  <Tooltip title={tCommon("supportEscapeChars")}>
-                    <label htmlFor="be-suffix" className={styles.compactLabel}>
-                      {t("suffix")}
-                    </label>
-                  </Tooltip>
-                  <Input
-                    id="be-suffix"
-                    size="small"
-                    className={styles.monoInput}
-                    value={suffix}
-                    onChange={(e) => setSuffix(e.target.value)}
-                    aria-label={t("suffix")}
-                    allowClear
-                  />
+
+                <div className={styles.assemblyFields}>
+                  <div className={styles.compactField}>
+                    <Tooltip title={t("lineSeparatorTooltip")}>
+                      <label htmlFor="be-line-separator" className={`${styles.compactLabel} ${styles.helpLabel}`}>
+                        {t("lineSeparator")}
+                      </label>
+                    </Tooltip>
+                    <Input
+                      id="be-line-separator"
+                      size="small"
+                      className={styles.monoInput}
+                      value={lineSeparator}
+                      onChange={(e) => setLineSeparator(e.target.value)}
+                      aria-label={t("lineSeparator")}
+                    />
+                  </div>
+                  <div className={styles.compactField}>
+                    <Tooltip title={t("prefixTooltip")}>
+                      <label htmlFor="be-prefix" className={`${styles.compactLabel} ${styles.helpLabel}`}>
+                        {t("prefix")}
+                      </label>
+                    </Tooltip>
+                    <Input
+                      id="be-prefix"
+                      size="small"
+                      className={styles.monoInput}
+                      value={prefix}
+                      onChange={(e) => setPrefix(e.target.value)}
+                      aria-label={t("prefix")}
+                      allowClear
+                    />
+                  </div>
+                  <div className={styles.compactField}>
+                    <Tooltip title={t("suffixTooltip")}>
+                      <label htmlFor="be-suffix" className={`${styles.compactLabel} ${styles.helpLabel}`}>
+                        {t("suffix")}
+                      </label>
+                    </Tooltip>
+                    <Input
+                      id="be-suffix"
+                      size="small"
+                      className={styles.monoInput}
+                      value={suffix}
+                      onChange={(e) => setSuffix(e.target.value)}
+                      aria-label={t("suffix")}
+                      allowClear
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -293,7 +387,7 @@ const BraceExpander = () => {
             {history.items.length > 0 && (
               <div className={styles.historySection}>
                 <Tooltip title={t("historyTooltip")}>
-                  <span className={styles.fieldLabel}>{t("history")}</span>
+                  <span className={`${styles.fieldLabel} ${styles.helpLabel}`}>{t("history")}</span>
                 </Tooltip>
                 <div className={styles.historyList} role="list" aria-label={t("history")}>
                   {history.items.map((item) => {
@@ -361,10 +455,19 @@ const BraceExpander = () => {
                 title={t("limitTitle")}
                 description={t("limitHint", { max: countFormatter.format(MAX_EXPANSIONS) })}
               />
-              <div className={styles.limitSuggestion}>
-                <span className={styles.exampleLabel}>{tCommon("example")}</span>
-                <code className={styles.limitCode}>{LIMIT_EXAMPLE}</code>
-              </div>
+              {canSwitchToZip ? (
+                <div className={styles.limitSuggestion}>
+                  <span className={styles.limitZipText}>{t("limitZipHint", { mode: t("orderZip") })}</span>
+                  <Button size="small" type="primary" onClick={() => setOrder("zip")}>
+                    {t("switchToZip", { mode: t("orderZip") })}
+                  </Button>
+                </div>
+              ) : (
+                <div className={styles.limitSuggestion}>
+                  <span className={styles.exampleLabel}>{tCommon("example")}</span>
+                  <code className={styles.limitCode}>{LIMIT_EXAMPLE}</code>
+                </div>
+              )}
             </div>
           ) : text ? (
             <>
