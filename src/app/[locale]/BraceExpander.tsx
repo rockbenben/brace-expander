@@ -18,6 +18,7 @@ import { ASSEMBLY_PRESETS, EXAMPLE_TEMPLATES, hasUnclosedBrace, LIMIT_EXAMPLE, m
 const { TextArea } = Input;
 
 const countFormatter = new Intl.NumberFormat("en-US");
+const JSON_ARRAY_PRESET = "formatJsonArray";
 
 const BraceExpander = () => {
   const t = useTranslations("BraceExpander");
@@ -33,6 +34,8 @@ const BraceExpander = () => {
   const [lineSeparator, setLineSeparator] = useLocalStorage("brace-expander-lineSeparator", "\\n");
   const [prefix, setPrefix] = useLocalStorage("brace-expander-prefix", "");
   const [suffix, setSuffix] = useLocalStorage("brace-expander-suffix", "");
+  // Legacy saved wrappers do not distinguish the preset from hand-written delimiters.
+  const [jsonArraySelected, setJsonArraySelected] = useLocalStorage("brace-expander-jsonArraySelected", false);
 
   // 历史 = 命名预设集合，「名字」就是模板本身。usePresetCollection 带坏行清洗，
   // localStorage 被手改过也不会让整页崩。
@@ -83,14 +86,18 @@ const BraceExpander = () => {
   );
   const itemCount = result && result.ok ? result.lines.length : 0;
 
+  const matchedFormat = matchAssemblyPreset(lineSeparator, prefix, suffix);
+  const isJsonArray = jsonArraySelected === true && matchedFormat === JSON_ARRAY_PRESET;
+  const activeFormat = matchedFormat === JSON_ARRAY_PRESET && !isJsonArray ? "" : matchedFormat;
+
   const text = useMemo(() => {
     if (!result || !result.ok || result.lines.length === 0) return "";
+    if (isJsonArray) return `[${result.lines.map((line) => JSON.stringify(line)).join(", ")}]`;
     return parseEscapeChars(prefix) + result.lines.join(parseEscapeChars(lineSeparator)) + parseEscapeChars(suffix);
-  }, [result, prefix, lineSeparator, suffix]);
+  }, [result, isJsonArray, prefix, lineSeparator, suffix]);
 
   const stats = useTextStats(text);
   const unclosedBrace = useMemo(() => hasUnclosedBrace(template), [template]);
-  const activeFormat = matchAssemblyPreset(lineSeparator, prefix, suffix);
   const activeOrderMeta = ORDER_OPTIONS.find((o) => o.value === order) ?? ORDER_OPTIONS[0];
 
   const examplePreviews = useMemo(
@@ -127,6 +134,12 @@ const BraceExpander = () => {
     setLineSeparator(preset.lineSeparator);
     setPrefix(preset.prefix);
     setSuffix(preset.suffix);
+    setJsonArraySelected(preset.key === JSON_ARRAY_PRESET);
+  };
+
+  const editAssemblyField = (setField: (value: string) => void, value: string) => {
+    if (jsonArraySelected) setJsonArraySelected(false);
+    setField(value);
   };
 
   const loadFromHistory = (id: string, name: string) => {
@@ -135,7 +148,11 @@ const BraceExpander = () => {
   };
 
   const handleExport = () => {
-    void exportFile(text, "expanded.txt");
+    if (isJsonArray) {
+      void exportFile(text, "expanded.json", "application/json");
+    } else {
+      void exportFile(text, "expanded.txt");
+    }
   };
 
   return (
@@ -344,7 +361,7 @@ const BraceExpander = () => {
                       size="small"
                       className={styles.monoInput}
                       value={lineSeparator}
-                      onChange={(e) => setLineSeparator(e.target.value)}
+                      onChange={(e) => editAssemblyField(setLineSeparator, e.target.value)}
                       aria-label={t("lineSeparator")}
                     />
                   </div>
@@ -359,7 +376,7 @@ const BraceExpander = () => {
                       size="small"
                       className={styles.monoInput}
                       value={prefix}
-                      onChange={(e) => setPrefix(e.target.value)}
+                      onChange={(e) => editAssemblyField(setPrefix, e.target.value)}
                       aria-label={t("prefix")}
                       allowClear
                     />
@@ -375,7 +392,7 @@ const BraceExpander = () => {
                       size="small"
                       className={styles.monoInput}
                       value={suffix}
-                      onChange={(e) => setSuffix(e.target.value)}
+                      onChange={(e) => editAssemblyField(setSuffix, e.target.value)}
                       aria-label={t("suffix")}
                       allowClear
                     />
