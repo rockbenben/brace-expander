@@ -2,11 +2,11 @@
 
 import React, { useEffect, useMemo, useRef } from "react";
 import { Alert, App, Button, Input, Popconfirm, Segmented, Tooltip, theme, type GetRef } from "antd";
-import { ClearOutlined, CopyOutlined, DownloadOutlined, InfoCircleOutlined, PartitionOutlined, SaveOutlined } from "@ant-design/icons";
+import { ClearOutlined, CopyOutlined, InfoCircleOutlined, PartitionOutlined, SaveOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
 import StatsFooter from "@/app/components/StatsFooter";
 import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
-import { useFileExport } from "@/app/hooks/useFileExport";
+import ResultFileExport from "@/app/components/ResultFileExport";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { usePresetCollection } from "@/app/hooks/usePresetCollection";
 import { useTextStats } from "@/app/hooks/useTextStats";
@@ -24,7 +24,6 @@ const BraceExpander = () => {
   const t = useTranslations("BraceExpander");
   const tCommon = useTranslations("common");
   const { copyToClipboard } = useCopyToClipboard();
-  const exportFile = useFileExport();
   const { message } = App.useApp();
   const { token } = theme.useToken();
 
@@ -145,14 +144,6 @@ const BraceExpander = () => {
   const loadFromHistory = (id: string, name: string) => {
     setTemplate(name);
     history.setActiveId(id);
-  };
-
-  const handleExport = () => {
-    if (isJsonArray) {
-      void exportFile(text, "expanded.json", "application/json");
-    } else {
-      void exportFile(text, "expanded.txt");
-    }
   };
 
   return (
@@ -457,9 +448,12 @@ const BraceExpander = () => {
                 <Button size="small" icon={<CopyOutlined aria-hidden />} onClick={() => copyToClipboard(text)}>
                   {tCommon("copy")}
                 </Button>
-                <Button type="primary" size="small" icon={<DownloadOutlined aria-hidden />} onClick={handleExport}>
-                  {tCommon("exportFile")}
-                </Button>
+                <ResultFileExport
+                  content={text}
+                  fileName={isJsonArray ? "expanded.json" : "expanded.txt"}
+                  mimeType={isJsonArray ? "application/json" : undefined}
+                  showExtension
+                />
               </span>
             )}
           </div>

@@ -39,7 +39,7 @@ Brace Expander
 
 1. Open the demo above and type one line into **Template**, e.g. `f{1..4}pd_ever_od30_{tag,bal}`.
 2. The expanded list appears immediately below, with a live line count.
-3. **Copy** or **Export** it. To wrap it in SQL or JSON, set the line separator and the global prefix / suffix.
+3. The **JSON array** preset exports `expanded.json`. Other presets and custom wrappers export `expanded.txt`. Check the extension on the export button before saving.
 
 Need several rules? Write several lines — each expands on its own and they concatenate in order. Click **save** to keep a template you use often.
 
