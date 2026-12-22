@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
-import { Alert, App, Button, Input, Popconfirm, Segmented, Tooltip, theme, type GetRef } from "antd";
+import PreviewTextArea, { useSnippetEditor } from "@/app/components/PreviewTextArea";
+import React, { useMemo } from "react";
+import { Alert, App, Button, Input, Popconfirm, Segmented, Tooltip, theme } from "antd";
 import { ClearOutlined, CopyOutlined, InfoCircleOutlined, PartitionOutlined, SaveOutlined } from "@ant-design/icons";
 import { useTranslations } from "next-intl";
 import StatsFooter from "@/app/components/StatsFooter";
@@ -9,6 +10,7 @@ import { useCopyToClipboard } from "@/app/hooks/useCopyToClipboard";
 import ResultFileExport from "@/app/components/ResultFileExport";
 import { useLocalStorage } from "@/app/hooks/useLocalStorage";
 import { usePresetCollection } from "@/app/hooks/usePresetCollection";
+import { textAreaSizing } from "@/app/lib/largeTextPolicy";
 import { useTextStats } from "@/app/hooks/useTextStats";
 import { parseEscapeChars } from "@/app/utils";
 import styles from "./braceExpander.module.css";
@@ -48,31 +50,7 @@ const BraceExpander = () => {
     matchedHistoryItem?.id ||
     (history.activeId && history.items.some((h) => h.id === history.activeId && h.name === template) ? history.activeId : "");
 
-  // 点语法芯片插到模板光标处：需拿到 textarea DOM 读/写选区
-  const templateRef = useRef<GetRef<typeof TextArea>>(null);
-  const pendingCaret = useRef<number | null>(null);
-
-  const getTemplateEl = (): HTMLTextAreaElement | null => templateRef.current?.resizableTextArea?.textArea ?? null;
-
-  const insertSnippet = (snippet: string) => {
-    const el = getTemplateEl();
-    const focused = !!el && document.activeElement === el;
-    const start = focused ? el.selectionStart : template.length;
-    const end = focused ? el.selectionEnd : template.length;
-    pendingCaret.current = start + snippet.length;
-    setTemplate(template.slice(0, start) + snippet + template.slice(end));
-  };
-
-  useEffect(() => {
-    const pos = pendingCaret.current;
-    if (pos == null) return;
-    pendingCaret.current = null;
-    const el = getTemplateEl();
-    if (el) {
-      el.focus();
-      el.setSelectionRange(pos, pos);
-    }
-  }, [template]);
+  const editor = useSnippetEditor(template, setTemplate);
 
   // 实时展开。命中上限时返回 { ok:false } —— 明确不生成，而不是静默截断。
   const result = useMemo(() => (template.trim() ? expand(template, { order, zipAlign }) : null), [template, order, zipAlign]);
@@ -186,13 +164,11 @@ const BraceExpander = () => {
 
           <div className={styles.editorBody}>
             <div className={styles.templateBox}>
-              <TextArea
-                ref={templateRef}
+              <PreviewTextArea
+                {...editor.field}
                 variant="borderless"
-                autoSize={{ minRows: 3, maxRows: 8 }}
+                {...textAreaSizing(template, 3, 8)}
                 className={styles.area}
-                value={template}
-                onChange={(e) => setTemplate(e.target.value)}
                 placeholder={t("templatePlaceholder")}
                 dir="auto"
                 aria-label={t("template")}
@@ -213,8 +189,9 @@ const BraceExpander = () => {
                   <button
                     type="button"
                     className={styles.syntaxChip}
+                    disabled={editor.readOnly}
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => insertSnippet(item.snippet)}
+                    onClick={() => editor.insert(item.snippet)}
                   >
                     <span className={styles.syntaxCode}>{item.snippet}</span>{" "}
                     <span className={styles.syntaxLabel}>{t(item.key)}</span>
